@@ -1,0 +1,196 @@
+@startuml Facial Attendance System Architecture
+
+!define AWSPUML https://raw.githubusercontent.com/awslabs/aws-icons-for-plantuml/v18.0/dist
+!include AWSPUML/AWSCommon.puml
+
+title Facial Attendance System - Complete Architecture
+
+package "User Interface Layer" as UI {
+    rectangle "Web Browser" as Browser #LightBlue
+    rectangle "Flask Templates" as Templates {
+        rectangle "index.html\nHome Dashboard" as Index
+        rectangle "register_student.html\nStudent Registration" as Register
+        rectangle "mark_attendance.html\nAttendance Marking" as MarkAttendance
+        rectangle "view_students.html\nStudent Management" as ViewStudents
+        rectangle "attendance_result.html\nResults Display" as Results
+        rectangle "base.html\nLayout Template" as Base
+    }
+}
+
+package "Web Application Layer" as WebApp {
+    rectangle "Flask Application (app.py)" as FlaskApp {
+        rectangle "Routes" as Routes {
+            rectangle "/ - Home" as HomeRoute
+            rectangle "/register_student" as RegisterRoute
+            rectangle "/mark_attendance" as AttendanceRoute
+            rectangle "/view_students" as ViewRoute
+            rectangle "/delete_student" as DeleteRoute
+            rectangle "/download_excel" as DownloadRoute
+        }
+
+        rectangle "Email Service" as EmailService {
+            rectangle "send_absent_notification()\nSMTP + Gmail API" as EmailFunction
+            rectangle "DEMO_MODE / PRODUCTION" as EmailMode
+        }
+    }
+}
+
+package "Business Logic Layer" as BusinessLogic {
+    rectangle "Face Recognition Module\n(face_processor.py)" as FaceProcessor {
+        rectangle "FaceProcessor Class" as FaceClass
+        rectangle "encode_face_from_image()" as EncodeFace
+        rectangle "load_known_faces()" as LoadFaces
+        rectangle "process_group_image()" as ProcessGroup
+        rectangle "save_face_image()" as SaveFace
+    }
+
+    rectangle "Excel Management Module\n(excel_manager.py)" as ExcelManager {
+        rectangle "ExcelManager Class" as ExcelClass
+        rectangle "update_session_attendance_sheet()" as UpdateSheet
+        rectangle "create_new_session_sheet()" as CreateSheet
+        rectangle "remove_students_from_all_sheets()" as RemoveStudents
+        rectangle "generate_class_summary()" as GenerateSummary
+        rectangle "clear_all_session_sheets()" as ClearSheets
+    }
+}
+
+package "Data Persistence Layer" as DataLayer {
+    database "SQLite Database (attendance.db)" as SQLiteDB {
+        rectangle "students Table" as StudentsTable {
+            rectangle "roll_number (PK)" as RollNum
+            rectangle "name" as Name
+            rectangle "email" as Email
+            rectangle "face_encoding (BLOB)" as FaceEncoding
+            rectangle "registration_date" as RegDate
+        }
+
+        rectangle "attendance_sessions Table" as SessionsTable {
+            rectangle "session_id (PK)" as SessionID
+            rectangle "session_name" as SessionName
+            rectangle "date" as SessionDate
+            rectangle "created_at" as CreatedAt
+        }
+
+        rectangle "attendance_records Table" as RecordsTable {
+            rectangle "id (PK)" as RecordID
+            rectangle "session_id (FK)" as RecordSessionID
+            rectangle "roll_number (FK)" as RecordRollNum
+            rectangle "status (present/absent)" as Status
+            rectangle "marked_at" as MarkedAt
+        }
+    }
+
+    folder "File Storage" as FileStorage {
+        folder "registered_faces/" as FaceImages {
+            file "*.jpg (Face Images)" as FaceFiles
+        }
+        folder "attendance_sheets/" as ExcelSheets {
+            file "*.xlsx (Session Reports)" as ExcelFiles
+        }
+        folder "static/uploads/" as Uploads {
+            file "*.jpg (Temp Images)" as TempFiles
+        }
+    }
+}
+
+package "Database Access Layer" as DAL {
+    rectangle "Database Manager\n(database_setup.py)" as DBManager {
+        rectangle "DatabaseManager Class" as DBClass
+        rectangle "register_student()" as RegisterStudent
+        rectangle "get_all_students()" as GetStudents
+        rectangle "mark_attendance()" as MarkAttendance
+        rectangle "create_attendance_session()" as CreateSession
+        rectangle "delete_student()" as DeleteStudent
+    }
+}
+
+package "External Dependencies" as External {
+    rectangle "Python Libraries" as Libraries {
+        rectangle "face_recognition==1.3.0" as FaceRecog
+        rectangle "opencv-python>=4.8.0" as OpenCV
+        rectangle "numpy>=1.24.0" as NumPy
+        rectangle "pandas>=2.0.0" as Pandas
+        rectangle "openpyxl>=3.1.0" as OpenPyXL
+        rectangle "flask>=2.3.0" as Flask
+        rectangle "pillow>=10.0.0" as Pillow
+    }
+
+    rectangle "Gmail SMTP Server" as GmailSMTP {
+        rectangle "App Password Authentication" as GmailAuth
+        rectangle "Email Notifications" as EmailNotif
+    }
+}
+
+' Data Flow Relationships
+Browser --> FlaskApp : HTTP Requests
+FlaskApp --> Templates : Render Templates
+FlaskApp --> EmailService : Send Notifications
+
+FlaskApp --> FaceProcessor : Face Recognition Tasks
+FlaskApp --> ExcelManager : Excel Operations
+FlaskApp --> DBManager : Database Operations
+
+FaceProcessor --> FaceImages : Load/Save Face Images
+FaceProcessor --> Uploads : Process Uploaded Images
+
+ExcelManager --> ExcelSheets : Read/Write Excel Files
+
+DBManager --> SQLiteDB : SQL Operations
+
+EmailService --> GmailSMTP : SMTP Communication
+
+' Component Relationships
+Routes --> EmailService : Triggers
+Routes --> FaceProcessor : Face Processing
+Routes --> ExcelManager : Report Generation
+Routes --> DBManager : Data Persistence
+
+FaceClass --> EncodeFace : Contains
+FaceClass --> LoadFaces : Contains
+FaceClass --> ProcessGroup : Contains
+FaceClass --> SaveFace : Contains
+
+ExcelClass --> UpdateSheet : Contains
+ExcelClass --> CreateSheet : Contains
+ExcelClass --> RemoveStudents : Contains
+ExcelClass --> GenerateSummary : Contains
+ExcelClass --> ClearSheets : Contains
+
+DBClass --> RegisterStudent : Contains
+DBClass --> GetStudents : Contains
+DBClass --> MarkAttendance : Contains
+DBClass --> CreateSession : Contains
+DBClass --> DeleteStudent : Contains
+
+' Database Relationships
+StudentsTable --> RecordsTable : Referenced by
+SessionsTable --> RecordsTable : Referenced by
+
+' Technology Stack
+note right of FlaskApp : Python 3.x + Flask Framework
+note right of FaceProcessor : Uses dlib + face_recognition library
+note right of SQLiteDB : SQLite 3 Database
+note right of ExcelSheets : Excel (.xlsx) Format
+note right of GmailSMTP : Gmail SMTP Server
+
+' Key Features
+note as N1
+    <b>Key Features:</b>
+    • Facial Recognition Attendance
+    • Automated Email Notifications
+    • Excel Report Generation
+    • Student Management
+    • Session-based Tracking
+    • Demo/Production Modes
+end note
+
+' Architecture Patterns
+note as N2
+    <b>Architecture Patterns:</b>
+    • MVC (Model-View-Controller)
+    • Repository Pattern
+    • Service Layer Pattern
+    • Template Method Pattern
+end note
+
+@enduml

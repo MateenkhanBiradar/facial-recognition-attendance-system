@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Result - Facial Attendance System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Attendance Summary</h2>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h4>Session Details</h4>
+                        <p><strong>Session:</strong> {{ summary.session_name }}</p>
+                        <p><strong>Date:</strong> {{ summary.date }}</p>
+                        <p><strong>Total Students:</strong> {{ summary.total_students }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h4>Attendance Statistics</h4>
+                        <p><strong>Present:</strong> {{ summary.present_count }}</p>
+                        <p><strong>Absent:</strong> {{ summary.absent_count }}</p>
+                        <p><strong>Attendance Percentage:</strong> {{ summary.attendance_percentage }}%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title text-success">Present Students ({{ present_students|length }})</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if present_students %}
+                            <ul class="list-group">
+                                {% for student in present_students %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    {{ student.name }}
+                                    <span class="badge bg-success">{{ student.roll_number }}</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted">No students marked as present.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title text-danger">Absent Students ({{ absent_students|length }})</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if absent_students %}
+                            <ul class="list-group">
+                                {% for student in absent_students %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    {{ student.name }}
+                                    <span class="badge bg-danger">{{ student.roll_number }}</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted">All students are present!</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h5>Excel Sheet Generated</h5>
+                        <p>The attendance data has been saved to an Excel sheet.</p>
+                        <a href="{{ url_for('download_excel', session_name=summary.session_name) }}"
+                           class="btn btn-primary">
+                            Download {{ summary.session_name }} Attendance Sheet
+                        </a>
+                        <a href="{{ url_for('mark_attendance') }}" class="btn btn-secondary ms-2">Mark Another Attendance</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

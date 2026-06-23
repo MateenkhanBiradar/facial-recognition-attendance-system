@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Mark Attendance - Facial Attendance System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-6 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Mark Attendance</h2>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="session_name" class="form-label">Session Name *</label>
+                        <input type="text" class="form-control" id="session_name" name="session_name"
+                               placeholder="e.g., Lecture 1, Lab Session, etc." required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="date" class="form-label">Date *</label>
+                        <input type="date" class="form-control" id="date" name="date" required>
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label for="group_image" class="form-label">Group Image *</label>
+                        <input type="file" class="form-control" id="group_image" name="group_image"
+                               accept="image/*" required>
+                        <div class="form-text">
+                            Upload a group photo taken at the end of the session. All student faces should be clearly visible.
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success">Process Attendance</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>Attendance Processing Instructions</h5>
+            </div>
+            <div class="card-body">
+                <ul>
+                    <li>Ensure all students are registered in the system before marking attendance</li>
+                    <li>Take a clear group photo with good lighting</li>
+                    <li>All faces should be clearly visible and not obstructed</li>
+                    <li>The system will automatically detect and mark present students</li>
+                    <li>Students not detected in the group photo will be marked as absent</li>
+                    <li>An Excel sheet will be generated/updated with the attendance data</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

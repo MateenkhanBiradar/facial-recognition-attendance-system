@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Facial Attendance System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">Facial Attendance System</h1>
+        <p class="lead">Welcome to the Facial Attendance System. Use the navigation above to manage students and mark attendance.</p>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Student Management</h5>
+                <p class="card-text">Register new students and view or delete existing ones.</p>
+                <a href="{{ url_for('register_student') }}" class="btn btn-primary me-2">Register Student</a>
+                <a href="{{ url_for('view_students') }}" class="btn btn-secondary">View Students</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Attendance Marking</h5>
+                <p class="card-text">Mark attendance by uploading a group image of the session.</p>
+                <a href="{{ url_for('mark_attendance') }}" class="btn btn-success">Mark Attendance</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+
+
